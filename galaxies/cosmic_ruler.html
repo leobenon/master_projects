@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cosmic ruler</title>
+<style>
+:root{color-scheme:dark;--bg:#101523;--panel:#171f30;--ink:#f0f3fb;--muted:#b9c6da;--grid:#36455d;--blue:#9abaff;--gold:#ffbf75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:clamp(16px,4vw,52px)}
+h1{font-size:clamp(2rem,6vw,3.65rem);letter-spacing:-.055em;line-height:1;margin:0 0 14px}
+h2{font-size:1.15rem;margin:0 0 5px}p{margin:0 0 12px}.muted,figcaption,small{color:var(--muted)}
+a{color:var(--blue)}.intro{max-width:67ch}.controls,.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+.panel,.controls{background:var(--panel);border:1px solid var(--grid);border-radius:18px;padding:18px}
+.control{display:grid;gap:8px;align-content:start}.control label{display:flex;gap:10px;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--gold);margin:0}output{font-variant-numeric:tabular-nums;color:var(--gold)}
+button{background:var(--gold);color:#1b1621;border:none;border-radius:8px;padding:9px 13px;font:600 .9rem system-ui;cursor:pointer;min-height:40px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.svgwrap svg{width:100%;height:auto;display:block}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:24px;margin:0 7px 4px 0;border-top:3px solid var(--gold)}
+.legend .base::before{border-top:3px dashed var(--blue)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.metrics div{border-top:1px solid var(--grid);padding-top:8px}.metrics strong{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.metrics small{display:block}.stage{margin-top:12px}.stage label{display:block;font-size:.94rem}.stage input{margin:4px 0}
+.compare{border-top:1px solid var(--grid);padding-top:14px;margin-top:18px}.strip{height:14px;border-radius:6px;overflow:hidden;display:flex;background:var(--grid);margin:7px 0}
+.strip span:nth-child(1){background:#a5c2ff}.strip span:nth-child(2){background:#a8e0cc}.strip span:nth-child(3){background:#c9a9f5}
+.methods{max-width:900px;margin:35px auto 0;padding-top:26px;border-top:1px solid var(--grid)}
+.methods h2{font-size:clamp(1.45rem,3.5vw,2rem);margin-bottom:12px}
+.methods h3{font-size:1.2rem;margin:30px 0 10px}
+.methods p,.visual-guide dd{color:var(--muted)}
+.visual-guide{margin:0}.visual-guide dt{font-weight:650;margin:14px 0 3px}
+.visual-guide dd{margin:0 0 12px}
+.equation{background:var(--panel);border-inline-start:3px solid var(--blue);padding:9px 14px;margin:9px 0;color:var(--ink);overflow-wrap:anywhere}
+.eq-inline{color:var(--ink)}
+.model-table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 16px}
+.model-table th,.model-table td{padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+.model-table thead{background:var(--panel)}
+.model-table tbody th{font-weight:600}
+.model-table td{color:var(--muted)}
+.controls-table th:first-child{width:27%}
+.parameter-table th:first-child{width:18%}
+.sources{padding-inline-start:22px;color:var(--muted)}
+.sources li{margin-bottom:8px}
+@media(max-width:540px){.model-table th,.model-table td{padding:6px 5px}.parameter-table{font-size:.88rem}}
+figure{margin:0}svg text{fill:var(--muted);font:14px system-ui}svg .base-line{stroke:var(--blue);stroke-dasharray:6 4}svg .model-line{stroke:var(--gold)}
+svg .guide{stroke:var(--grid);stroke-width:1}svg .orbit{fill:none;stroke-width:2.4}svg .dot{fill:var(--ink)}
+@media(max-width:740px){.views{grid-template-columns:1fr}}@media(max-width:540px){.controls{grid-template-columns:1fr}.panel,.controls{padding:14px}.metrics strong{font-size:.95rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>The cosmic ruler</h1>
+<p class="muted intro">Follow a sound wave to photon decoupling, then look back at that same ruler from Earth. Add early dark energy and see how the ruler and its angle change.</p>
+<p class="muted"><a href="#model">Physics, equations and assumptions</a></p>
+
+<div class="controls">
+  <div class="control">
+    <label for="ede">Peak early dark energy <output id="ede-value"></output></label>
+    <input id="ede" type="range" min="0" max="20" step="0.5" value="0">
+    <small>Extra energy near redshift 3,500 speeds up early expansion.</small>
+  </div>
+  <div class="control">
+    <label for="hubble">Today's expansion rate H₀ <output id="hubble-value"></output></label>
+    <input id="hubble" type="range" min="45" max="125" step="0.1" value="67.4">
+    <div><button id="match" type="button">Match the baseline CMB angle</button></div>
+  </div>
+</div>
+<div class="legend"><span class="base">Baseline ΛCDM</span><span>Your model</span></div>
+
+<div class="views">
+  <section class="panel">
+    <h2>The sound wave</h2>
+    <p class="muted">A disturbance travels out from an overdense spot in the early plasma.</p>
+    <figure class="svgwrap">
+      <svg viewBox="0 0 430 245" role="img" aria-label="Schematic slices through expanding sound-wave fronts">
+        <line x1="106" y1="115" x2="324" y2="115" class="guide"/>
+        <circle cx="106" cy="115" r="88" class="guide orbit" style="stroke-width:1"/>
+        <circle cx="324" cy="115" r="88" class="guide orbit" style="stroke-width:1"/>
+        <circle id="base-ring" cx="106" cy="115" r="88" class="base-line orbit"/>
+        <circle id="model-ring" cx="324" cy="115" r="88" class="model-line orbit"/>
+        <circle cx="106" cy="115" r="4" class="dot"/><circle cx="324" cy="115" r="4" class="dot"/>
+        <text x="106" y="228" text-anchor="middle" id="base-radius"></text>
+        <text x="324" y="228" text-anchor="middle" id="model-radius"></text>
+      </svg>
+      <figcaption>Each ring shows how far sound has travelled in comoving coordinates. The faint outlines mark the baseline radius at decoupling.</figcaption>
+    </figure>
+    <div class="stage">
+      <label for="era">Scale factor before decoupling <output id="era-value"></output></label>
+      <input id="era" type="range" min="1" max="100" step="1" value="100">
+      <small id="epoch-physics"></small>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>The angle on the sky</h2>
+    <p class="muted">The CMB carries the wave's final size at decoupling. We see it from here.</p>
+    <figure class="svgwrap">
+      <svg viewBox="0 0 430 245" role="img" aria-label="Two viewing angles from Earth to the acoustic ruler at decoupling">
+        <line x1="17" y1="92" x2="388" y2="92" class="guide"/>
+        <line x1="17" y1="180" x2="388" y2="180" class="guide"/>
+        <path id="base-rays" class="orbit base-line"/><path id="model-rays" class="orbit model-line"/>
+        <line id="base-ruler" class="orbit base-line"/><line id="model-ruler" class="orbit model-line"/>
+        <circle cx="34" cy="92" r="4" class="dot"/><circle cx="34" cy="180" r="4" class="dot"/>
+        <text x="34" y="48" text-anchor="middle">Earth</text>
+        <text x="355" y="48" text-anchor="middle">CMB</text>
+        <text x="48" y="73" id="base-angle"></text>
+        <text x="48" y="161" id="model-angle"></text>
+      </svg>
+      <figcaption>The opening is the center-to-edge angle, exaggerated for visibility. The ruler is evaluated at photon decoupling.</figcaption>
+    </figure>
+    <div class="metrics" aria-live="polite">
+      <div><small>Sound horizon</small><strong id="final-radius"></strong></div>
+      <div><small>Distance to CMB</small><strong id="distance"></strong></div>
+      <div><small>Acoustic angle</small><strong id="angle"></strong></div>
+    </div>
+    <small id="comparison"></small>
+  </section>
+</div>
+
+<section class="compare">
+  <h2>What's in baseline ΛCDM?</h2>
+  <p class="muted">Λ is the cosmological constant. CDM is cold dark matter, included here with ordinary matter. The relative amounts change as the Universe expands.</p>
+  <div class="strip" role="img" id="composition"><span></span><span></span><span></span></div>
+  <small id="composition-label"></small>
+  <div class="strip" role="img" aria-label="Baseline today: about 31 percent matter and 69 percent cosmological constant"><span style="width:.0092%"></span><span style="width:31.346%"></span><span style="width:68.645%"></span></div>
+  <small>Today · Radiation &lt;0.1% · Matter 31.3% · Λ 68.6%</small>
+</section>
+<section class="methods" id="model" aria-labelledby="model-title">
+  <h2 id="model-title">Physics, assumptions and equations</h2>
+  <p>This demonstration isolates the geometry of the acoustic ruler. The blue curves use a fixed flat ΛCDM reference. The amber curves use the same background ingredients with an adjustable, transient early dark energy (EDE) fraction and an adjustable present-day expansion rate.</p>
+
+  <h3>How to read the visualizations</h3>
+  <dl class="visual-guide">
+    <dt>Sound wave and scale factor</dt>
+    <dd>Before decoupling, photons scatter repeatedly off electrons and transfer momentum to the baryons. Photon pressure pushes back against a compression, allowing a disturbance to spread through the coupled plasma. Each circle is a cross-section of an idealized spherical wavefront. Its radius is the accumulated <em>comoving</em> distance travelled by sound. Sliding toward decoupling gives the wave more time to reach new regions. The slider measures a fraction of the scale factor at decoupling, so equal slider steps represent equal changes in <var>a</var>.</dd>
+    <dt>Acoustic angle on the sky</dt>
+    <dd>The two rays in each diagram run from the observer to the center and edge of the schematic ruler. Its vertical length represents the sound horizon at decoupling and its horizontal distance from the observer represents the comoving distance to last scattering. For a fixed distance, a smaller ruler subtends a smaller angle. For a fixed ruler, a shorter distance gives a larger angle. A smaller ruler and a shorter distance can preserve the same angle. The diagram magnifies the opening angle and the number reports the physical angular scale used by the model. The real CMB angle is inferred from the acoustic peak pattern in the sky’s angular power spectrum.</dd>
+    <dt>Baseline energy fractions</dt>
+    <dd>The strips compare the selected early epoch with today in the reference cosmology. Radiation density falls as <var>a</var><sup>−4</sup>, matter as <var>a</var><sup>−3</sup>, and the cosmological constant has constant density. Radiation therefore dominates sufficiently early, matter dominates around decoupling, and Λ accounts for most of the baseline energy density today. The bars report fractions of the total at each epoch. The matter bin includes baryons and cold dark matter.</dd>
+  </dl>
+
+  <h3>What changes when you move a control?</h3>
+  <table class="model-table controls-table">
+    <thead><tr><th scope="col">Control</th><th scope="col">Effect and physical reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Scale factor</th><td>Changes the end point of the sound-wave integral in the left panel. The right panel always uses the ruler at photon decoupling, the epoch the CMB snapshot represents.</td></tr>
+      <tr><th scope="row">Peak EDE</th><td>More EDE raises <var>H</var> near the peak. Since <span class="eq-inline">d<var>t</var> = d<var>a</var>/(<var>aH</var>)</span>, the Universe traverses the same interval in scale factor in less time. Sound travels a shorter comoving distance by decoupling. The distance to last scattering also changes slightly because of the tail of the EDE profile. The net acoustic angle falls at fixed <var>H</var><sub>0</sub> in this tool.</td></tr>
+      <tr><th scope="row"><var>H</var><sub>0</sub></th><td>At fixed physical matter and radiation densities, raising <var>H</var><sub>0</sub> raises the cosmological-constant term required by flatness. This increases late-time <var>H</var> and reduces the distance to last scattering substantially more than it changes the early sound horizon. The resulting angle increases.</td></tr>
+      <tr><th scope="row">Match baseline angle</th><td>Finds the <var>H</var><sub>0</sub> that gives the reference ratio <var>r</var><sub>s</sub>/<var>D</var><sub>M</sub> at the selected EDE fraction. A shorter ruler needs a proportionally shorter distance to keep that ratio fixed.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Background expansion</h3>
+  <p>Assume a spatially flat, homogeneous and isotropic FLRW background governed by the Friedmann equation. The scale factor is normalized to <var>a</var><sub>0</sub> = 1, with <var>a</var> = 1/(1 + <var>z</var>) and <var>H</var> = ȧ/<var>a</var>. Define <var>H</var><sub>100</sub> = 100 km s<sup>−1</sup> Mpc<sup>−1</sup>, <var>h</var> = <var>H</var><sub>0</sub>/<var>H</var><sub>100</sub>, and physical density parameters ω<sub>i</sub> = Ω<sub>i</sub><var>h</var><sup>2</sup>.</p>
+  <div class="equation"><var>H</var><sub>ΛCDM</sub><sup>2</sup>(<var>a</var>) = <var>H</var><sub>100</sub><sup>2</sup> [ω<sub>r</sub><var>a</var><sup>−4</sup> + ω<sub>m</sub><var>a</var><sup>−3</sup> + ω<sub>Λ</sub>]</div>
+  <div class="equation">ω<sub>Λ</sub> = <var>h</var><sup>2</sup> − ω<sub>m</sub> − ω<sub>r</sub></div>
+  <p>The radiation term uses an effective fixed relativistic density, with photons and relativistic neutrinos. The matter term includes baryons and cold dark matter. The calculation uses these fixed power laws across the full integration range. It approximates the neutrino sector without evolving a separate massive-neutrino component.</p>
+
+  <h3>Early dark energy profile</h3>
+  <p>The EDE slider sets <var>f</var><sub>peak</sub> between 0 and 0.20. The profile is a Gaussian in ln&nbsp;<var>a</var> centered at <var>a</var><sub>c</sub> = 1/3501. It specifies the EDE share of the <em>total</em> energy density.</p>
+  <div class="equation"><var>f</var><sub>EDE</sub>(<var>a</var>) = ρ<sub>EDE</sub>/ρ<sub>tot</sub> = <var>f</var><sub>peak</sub> exp[−ln²(<var>a</var>/<var>a</var><sub>c</sub>)/(2σ<sup>2</sup>)]</div>
+  <div class="equation"><var>H</var>(<var>a</var>) = <var>H</var><sub>ΛCDM</sub>(<var>a</var>) / √[1 − <var>f</var><sub>EDE</sub>(<var>a</var>)]</div>
+  <p>The second equation follows because the ordinary background components supply the remaining fraction 1 − <var>f</var><sub>EDE</sub> of the total density. At the peak, a 10% fraction raises <var>H</var> by a factor of 1/√0.90 ≈ 1.054 relative to the background at the same <var>H</var><sub>0</sub>. The profile is negligible today, so the flatness closure above applies to numerical precision. The bump is inspired by the transient fraction in Poulin, Smith and Karwal’s Figure 4. Its width and shape are choices for this demonstration.</p>
+
+  <h3>From plasma physics to the observed angle</h3>
+  <p>In the tightly coupled photon–baryon fluid, photon pressure supplies the restoring force and baryons add inertia. Define the baryon loading <var>R</var> = 3ρ<sub>b</sub>/(4ρ<sub>γ</sub>). The ratio grows as <var>a</var> because baryon density falls more slowly than photon density.</p>
+  <div class="equation"><var>R</var>(<var>a</var>) = 3ω<sub>b</sub><var>a</var>/(4ω<sub>γ</sub>), &emsp; <var>c</var><sub>s</sub>(<var>a</var>) = <var>c</var>/√[3(1 + <var>R</var>(<var>a</var>))]</div>
+  <p>A wave travelling at physical speed <var>c</var><sub>s</sub> covers a comoving increment d<var>r</var> = <var>c</var><sub>s</sub> d<var>t</var>/<var>a</var>. Substituting d<var>t</var> = d<var>a</var>/(<var>aH</var>) gives the integral for the left panel. The proper radius at the selected epoch would be <var>a r</var><sub>s</sub>.</p>
+  <div class="equation"><var>r</var><sub>s</sub>(<var>a</var>) = ∫<sub>0</sub><sup><var>a</var></sup> [<var>c</var><sub>s</sub>(<var>a</var>′)/(<var>a</var>′² <var>H</var>(<var>a</var>′))] d<var>a</var>′</div>
+  <p>For the right panel use <var>a</var><sub>*</sub> = 1/(1 + <var>z</var><sub>*</sub>). Light covers a comoving increment <var>c</var> d<var>t</var>/<var>a</var>. In a flat universe, the transverse comoving distance <var>D</var><sub>M</sub> equals the radial comoving distance. Using the comoving ruler and distance together gives the small-angle result in radians.</p>
+  <div class="equation"><var>D</var><sub>M</sub>(<var>a</var><sub>*</sub>) = ∫<sub><var>a</var><sub>*</sub></sub><sup>1</sup> [<var>c</var>/(<var>a</var>² <var>H</var>(<var>a</var>))] d<var>a</var> = ∫<sub>0</sub><sup><var>z</var><sub>*</sub></sup> [<var>c</var>/<var>H</var>(<var>z</var>)] d<var>z</var></div>
+  <div class="equation">θ<sub>*</sub> ≈ <var>r</var><sub>s</sub>(<var>a</var><sub>*</sub>)/<var>D</var><sub>M</sub>(<var>a</var><sub>*</sub>), &emsp; <var>D</var><sub>A</sub> = <var>a</var><sub>*</sub><var>D</var><sub>M</sub></div>
+  <p>The BAO ruler <var>r</var><sub>d</sub> is defined at the baryon drag epoch, slightly later than photon decoupling. The interactive calculation uses the CMB ruler <var>r</var><sub>s</sub>(<var>a</var><sub>*</sub>).</p>
+
+  <h3>Inputs and numerical calculation</h3>
+  <table class="model-table parameter-table">
+    <thead><tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><var>H</var><sub>0, ref</sub></th><td>67.4 km s<sup>−1</sup> Mpc<sup>−1</sup></td><td>Fixed ΛCDM reference rate</td></tr>
+      <tr><th scope="row">ω<sub>b</sub>, ω<sub>m</sub></th><td>0.02237, 0.1424</td><td>Physical baryon and total matter densities</td></tr>
+      <tr><th scope="row">ω<sub>γ</sub>, ω<sub>r</sub></th><td>2.47 × 10<sup>−5</sup>, 4.18 × 10<sup>−5</sup></td><td>Physical photon and total radiation densities</td></tr>
+      <tr><th scope="row"><var>z</var><sub>*</sub></th><td>1089.9</td><td>Fixed photon decoupling redshift</td></tr>
+      <tr><th scope="row"><var>z</var><sub>c</sub>, σ</th><td>3500, 0.55</td><td>Peak redshift and width in ln&nbsp;<var>a</var></td></tr>
+      <tr><th scope="row"><var>c</var></th><td>299,792.458 km s<sup>−1</sup></td><td>Speed of light</td></tr>
+    </tbody>
+  </table>
+  <p>Both integrals use composite Simpson quadrature with 512 subintervals. The sound integral uses <var>a</var> directly. The regular form used at its lower limit is <span class="eq-inline">1/(<var>a</var>²<var>H</var>) = √{(1 − <var>f</var><sub>EDE</sub>)/(ω<sub>r</sub> + ω<sub>m</sub><var>a</var> + ω<sub>Λ</sub><var>a</var><sup>4</sup>)}/<var>H</var><sub>100</sub></span>. The distance integral uses ln&nbsp;<var>a</var>, with integrand <var>c</var>/(<var>aH</var>). The tool converts radians to degrees with 180/π and Mpc to Gpc by dividing by 1000.</p>
+  <p>The reference calculation at 0% EDE gives <var>r</var><sub>s</sub> ≈ 144.45 Mpc, <var>D</var><sub>M</sub> ≈ 13.891 Gpc and θ<sub>*</sub> ≈ 0.59579°. The match button holds the selected EDE fraction fixed and uses 32 bisection steps over <var>H</var><sub>0</sub> = 45–125 km s<sup>−1</sup> Mpc<sup>−1</sup> to recover the reference angle. The slider rounds the result to 0.1 km s<sup>−1</sup> Mpc<sup>−1</sup>.</p>
+
+  <h3>Connection to the papers</h3>
+  <p>The match illustrates an acoustic-scale degeneracy at fixed physical densities and fixed decoupling redshift. The Gaussian profile specifies the background expansion. A physical axion-like EDE analysis evolves the field and its perturbations, computes CMB temperature and polarization spectra, and fits several cosmological parameters jointly. The tool’s matched <var>H</var><sub>0</sub> is the answer to this one geometric exercise. The published constraints come from likelihoods using the full datasets, including BAO where specified.</p>
+  <ul class="sources">
+    <li><a href="https://arxiv.org/abs/1807.06209">Planck Collaboration (2020), <em>Planck 2018 results. VI. Cosmological parameters</em></a>. Reference cosmology and measurement of the acoustic scale.</li>
+    <li><a href="https://doi.org/10.1103/PhysRevLett.122.221301">Poulin et al. (2019), <em>Early Dark Energy Can Resolve the Hubble Tension</em></a>. Physical EDE models and CMB fits.</li>
+    <li><a href="https://doi.org/10.1016/j.dark.2023.101348">Poulin, Smith and Karwal (2023), <em>The Ups and Downs of Early Dark Energy solutions to the Hubble tension</em></a>. Mechanism in Sec. 2 and illustrative EDE fraction in Fig. 4.</li>
+    <li><a href="https://doi.org/10.1103/8jjr-7hpb">Khalife et al. (2026), <em>SPT-3G D1: Axion early dark energy with CMB experiments and DESI observations</em></a>. A joint analysis of CMB and BAO data.</li>
+  </ul>
+</section>
+
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const c = 299792.458;
+const baseH0 = 67.4;
+const wb = 0.02237, wm = 0.1424, wr = 4.18e-5, wg = 2.47e-5;
+const aStar = 1 / 1090.9, aCenter = 1 / 3501, width = 0.55;
+function integral(fn, lo, hi, n = 512) {
+  const dx = (hi - lo) / n;
+  let sum = fn(lo) + fn(hi);
+  for (let i = 1; i < n; i++) sum += (i % 2 ? 4 : 2) * fn(lo + i * dx);
+  return sum * dx / 3;
+}
+function edeFraction(a, peak) {
+  return a ? peak * Math.exp(-0.5 * (Math.log(a / aCenter) / width) ** 2) : 0;
+}
+function inv(a, h0, peak) {
+  const wLambda = (h0 / 100) ** 2 - wm - wr;
+  const f = edeFraction(a, peak);
+  return Math.sqrt((1 - f) / (wr + wm * a + wLambda * a ** 4)) / 100;
+}
+function horizon(a, h0, peak) {
+  return integral(x => c * inv(x, h0, peak) / Math.sqrt(3 * (1 + 3 * wb * x / (4 * wg))), 0, a);
+}
+function distance(h0, peak) {
+  return integral(logA => {
+    const a = Math.exp(logA);
+    return c * a * inv(a, h0, peak);
+  }, Math.log(aStar), 0);
+}
+const baseR = horizon(aStar, baseH0, 0);
+const baseD = distance(baseH0, 0);
+const baseTheta = baseR / baseD;
+const degrees = x => x * 180 / Math.PI;
+function write(id, value) { get(id).textContent = value; }
+function drawAngle(key, y, radius, d) {
+  const x = 34 + 330 * d / baseD;
+  const height = 25 * radius / baseR;
+  get(key + "-rays").setAttribute("d", `M ${x} ${y - height} L 34 ${y} L ${x} ${y}`);
+  const ruler = get(key + "-ruler");
+  for (const [name, value] of Object.entries({x1:x,x2:x,y1:y-height,y2:y})) ruler.setAttribute(name, value);
+}
+function draw() {
+  const pct = Number(get("ede").value), peak = pct / 100;
+  const h0 = Number(get("hubble").value);
+  const stage = Number(get("era").value), a = aStar * stage / 100;
+  const r1 = horizon(a, baseH0, 0), r2 = horizon(a, h0, peak);
+  const r = horizon(aStar, h0, peak), d = distance(h0, peak), theta = r / d;
+  write("ede-value", pct.toFixed(1) + "%");
+  write("hubble-value", h0.toFixed(1) + " km/s/Mpc");
+  write("era-value", stage === 100 ? "Decoupling" : `${stage}% of a at decoupling`);
+  const redshift = 1 / a - 1;
+  const fraction = 100 * edeFraction(a, peak);
+  write("epoch-physics", `At this epoch: z ≈ ${Math.round(redshift).toLocaleString("en-US")} · your EDE fraction ${fraction.toFixed(2)}%`);
+  get("base-ring").setAttribute("r", 88 * r1 / baseR);
+  get("model-ring").setAttribute("r", 88 * r2 / baseR);
+  write("base-radius", r1.toFixed(1) + " Mpc");
+  write("model-radius", r2.toFixed(1) + " Mpc");
+  drawAngle("base", 92, baseR, baseD);
+  drawAngle("model", 180, r, d);
+  write("base-angle", degrees(baseTheta).toFixed(3) + "°");
+  write("model-angle", degrees(theta).toFixed(3) + "°");
+  write("final-radius", r.toFixed(1) + " Mpc");
+  write("distance", (d / 1000).toFixed(2) + " Gpc");
+  write("angle", degrees(theta).toFixed(3) + "°");
+  const delta = 100 * (theta / baseTheta - 1);
+  write("comparison", Math.abs(delta) < 0.01 ? "Same angle as baseline to within 0.01%." :
+    `The angle is ${Math.abs(delta).toFixed(2)}% ${delta > 0 ? "larger" : "smaller"} than baseline.`);
+  const densities = [wr, wm * a, ((baseH0 / 100) ** 2 - wm - wr) * a ** 4];
+  const total = densities.reduce((sum,x) => sum + x, 0);
+  const fractions = densities.map(x => 100 * x / total);
+  get("composition").setAttribute("aria-label", "Baseline energy fractions at the selected early epoch");
+  get("composition").querySelectorAll("span").forEach((span,i) => {span.style.width = fractions[i] + "%";});
+  const percent = x => x > 0 && x < 0.05 ? "<0.1%" : x.toFixed(1) + "%";
+  write("composition-label", `At the selected epoch · Radiation ${percent(fractions[0])} · Matter ${percent(fractions[1])} · Λ ${percent(fractions[2])}`);
+}
+for (const id of ["ede", "hubble", "era"]) get(id).addEventListener("input", draw);
+get("match").addEventListener("click", () => {
+  const peak = Number(get("ede").value) / 100;
+  let low = 45, high = 125;
+  for (let i = 0; i < 32; i++) {
+    const h = (low + high) / 2;
+    if (horizon(aStar, h, peak) / distance(h, peak) < baseTheta) low = h;
+    else high = h;
+  }
+  get("hubble").value = ((low + high) / 2).toFixed(1);
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
